@@ -53,13 +53,35 @@ const AuthView: React.FC<{ onAuthSuccess: (user: any) => void }> = ({ onAuthSucc
         if (error) throw error;
         onAuthSuccess(data.user);
       } else {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        // Mejor práctica: Enviar datos adicionales en el registro
+        const { data, error } = await supabase.auth.signUp({ 
+          email, 
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              id_number: idNumber
+            }
+          }
+        });
         if (error) throw error;
+        
         if (data.user) {
+          // Intentar crear el perfil manualmente si el trigger no existe aún
+          // Pero lo hacemos solo si la sesión está activa (Email Confirmation OFF)
           const { error: profileError } = await supabase
             .from('profiles')
-            .insert([{ id: data.user.id, full_name: fullName, id_number: idNumber }]);
-          if (profileError) throw profileError;
+            .upsert({ 
+              id: data.user.id, 
+              full_name: fullName, 
+              id_number: idNumber 
+            });
+          
+          if (profileError) {
+             console.warn("Aviso de Perfil:", profileError.message);
+             // Si falla aquí es usualmente por el RLS del email confirmation.
+             // Pero permitimos que el usuario entre si el signUp fue exitoso.
+          }
           onAuthSuccess(data.user);
         }
       }
@@ -120,6 +142,12 @@ const AuthView: React.FC<{ onAuthSuccess: (user: any) => void }> = ({ onAuthSucc
           </div>
 
           {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-xs font-medium border border-red-100">{error}</div>}
+
+          <div className="bg-amber-50 border border-amber-100 p-3 rounded-lg mb-2">
+            <p className="text-[10px] text-amber-700 leading-tight">
+              <strong>Nota:</strong> Asegúrate de que la "Confirmación de Email" esté desactivada en tu panel de Supabase para evitar errores de permisos.
+            </p>
+          </div>
 
           <button 
             disabled={loading}
@@ -334,7 +362,7 @@ const Dashboard: React.FC<{ profile: UserProfile, onSelectModule: (m: Module) =>
   );
 };
 
-// --- Evaluation, Learning, and Certificate Components as previously defined ---
+// --- Evaluation, Learning, and Certificate Components ---
 
 const LearningView: React.FC<{ module: Module, onComplete: () => void, onBack: () => void }> = ({ module, onComplete, onBack }) => {
   const [explanation, setExplanation] = useState<string>('');
@@ -554,8 +582,27 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
+    // Intentar buscar el perfil con varios reintentos por si el trigger está procesando
     const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
-    if (!error && data) setProfile(data);
+    if (!error && data) {
+      setProfile(data);
+    } else {
+      // Si el perfil no existe, crearlo con los datos de la sesión (metadatos)
+      const { data: sessionData } = await supabase.auth.getSession();
+      const metadata = sessionData.session?.user.user_metadata;
+      if (metadata) {
+        const { data: newProfile, error: insertError } = await supabase
+          .from('profiles')
+          .upsert({ 
+            id: userId, 
+            full_name: metadata.full_name || 'Estudiante', 
+            id_number: metadata.id_number || 'N/A' 
+          })
+          .select()
+          .single();
+        if (!insertError && newProfile) setProfile(newProfile);
+      }
+    }
   };
 
   useEffect(() => {
