@@ -6,29 +6,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduArchive Pro - Técnico en Archivo</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #064e3b;
             --secondary: #ffc123;
             --accent: #10b981;
+            --bg: #f0fdf4;
         }
         body { 
             font-family: 'Outfit', sans-serif; 
-            background: #f0fdf4;
+            background: var(--bg);
+            color: #1f2937;
             overflow-x: hidden;
         }
-        h1, h2, h3, .font-heading { font-family: 'Montserrat', sans-serif; }
 
         @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-            100% { transform: translateY(0px); }
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
         }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-50px); }
-            to { opacity: 1; transform: translateX(0); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes pulse-gold {
@@ -37,25 +38,49 @@
             100% { box-shadow: 0 0 0 0 rgba(255, 193, 35, 0); }
         }
 
-        .animate-float { animation: float 4s ease-in-out infinite; }
-        .animate-slide { animation: slideIn 0.6s ease-out forwards; }
+        @keyframes bg-slide {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .animate-float { animation: float 5s ease-in-out infinite; }
+        .animate-slide-up { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .pulse-btn { animation: pulse-gold 2s infinite; }
         
         .bg-gradient-edu {
-            background: linear-gradient(135deg, var(--primary) 0%, #065f46 100%);
+            background: linear-gradient(-45deg, #064e3b, #065f46, #047857, #064e3b);
+            background-size: 400% 400%;
+            animation: bg-slide 15s ease infinite;
         }
-        
-        .card-hover {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        .btn-interact {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .card-hover:hover {
-            transform: translateY(-12px) scale(1.02);
+        .btn-interact:hover {
+            transform: scale(1.05) translateY(-3px);
+            filter: brightness(1.1);
+        }
+        .btn-interact:active {
+            transform: scale(0.95);
+        }
+
+        .card-pro {
+            background: white;
+            border-radius: 2rem;
+            transition: all 0.5s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .card-pro:hover {
+            transform: translateY(-10px);
             box-shadow: 0 25px 50px -12px rgba(6, 78, 59, 0.2);
         }
 
-        .progress-glow {
-            box-shadow: 0 0 15px var(--accent);
+        .progress-bar-inner {
+            transition: width 1s cubic-bezier(0.65, 0, 0.35, 1);
         }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
 
         @media print {
             .no-print { display: none !important; }
