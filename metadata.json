@@ -1,5 +1,6 @@
+
 {
-  "name": "EduArchive: Técnico en Archivo y Registro",
-  "description": "Plataforma educativa interactiva para el programa Técnico Laboral en Auxiliar en Archivo y Registro, con módulos académicos completos, evaluación técnica rigurosa y generación de certificados oficiales.",
+  "name": "EduArchive Pro: Técnico en Archivo",
+  "description": "Plataforma académica rigurosa sin IA para auxiliares en archivo y registro. Contenido extenso basado en la Ley 594.",
   "requestFramePermissions": []
 }
